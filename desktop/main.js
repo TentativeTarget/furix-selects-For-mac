@@ -126,7 +126,7 @@ async function startServer() {
 
 // 桌面版是「自己人」，系统字体、剪贴板这类权限直接放行，
 // 免得水印字体列表因为拿不到权限变空。
-function grantPermissions() {
+function grantPermissions(origin) {
   const ALLOWED = new Set([
     "local-fonts",
     "clipboard-read",
@@ -134,11 +134,18 @@ function grantPermissions() {
     "fileSystem",
     "storage-access",
   ]);
-  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
-    callback(ALLOWED.has(permission));
+  function isAllowed(permission, requestingUrl) {
+    try {
+      return ALLOWED.has(permission) && new URL(requestingUrl).origin === origin;
+    } catch (_) {
+      return false;
+    }
+  }
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) => {
+    callback(isAllowed(permission, details.requestingUrl));
   });
-  session.defaultSession.setPermissionCheckHandler((_wc, permission) =>
-    ALLOWED.has(permission)
+  session.defaultSession.setPermissionCheckHandler((_wc, permission, requestingOrigin) =>
+    isAllowed(permission, requestingOrigin)
   );
 }
 
@@ -215,6 +222,7 @@ let httpServer = null;
 async function createWindow() {
   const { server, port } = await startServer();
   httpServer = server;
+  grantPermissions(`http://127.0.0.1:${port}`);
 
   mainWindow = new BrowserWindow({
     width: 1600,
@@ -246,7 +254,8 @@ async function createWindow() {
     const zoom = mainWindow.webContents.getZoomFactor() || 1;
     if (zoom === appliedZoom) return;
     appliedZoom = zoom;
-    mainWindow.setTrafficLightPosition({
+    const setPosition = mainWindow.setWindowButtonPosition || mainWindow.setTrafficLightPosition;
+    setPosition.call(mainWindow, {
       x: Math.max(0, Math.round(TRAFFIC.centerX * zoom - TRAFFIC.offsetX)),
       y: Math.max(0, Math.round(TRAFFIC.centerY * zoom - TRAFFIC.offsetY)),
     });
@@ -319,7 +328,6 @@ if (!gotLock) {
   });
 
   app.whenReady().then(async () => {
-    grantPermissions();
     buildMenu();
     try {
       await createWindow();

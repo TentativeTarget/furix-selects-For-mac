@@ -2,7 +2,7 @@
 # 把 dist 里的 .app 做成拖拽式安装包（dmg）
 #
 # 用法：tools/build-dmg.sh
-# 产物：dist/FURIX选片台_v3.8.2_macOS.dmg
+# 产物：dist/FURIX选片台_v3.10.2_macOS.dmg
 #
 # 依赖：dist/FURIX选片台.app（先跑 tools/build-mac-app.sh）、
 #       tools/dmg/background@2x.png（安装界面背景，2 倍图）
@@ -10,11 +10,12 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="3.10.1"
-APP="$ROOT/dist/FURIX选片台.app"
+VERSION="3.10.2"
+OUT_DIR="${FURIX_OUT_DIR:-$ROOT/dist}"
+APP="$OUT_DIR/FURIX选片台.app"
 VOLNAME="FURIX 选片台"
-DMG="$ROOT/dist/FURIX选片台_v${VERSION}_macOS.dmg"
-STAGE="$ROOT/dist/.dmg-stage"
+DMG="$OUT_DIR/FURIX选片台_v${VERSION}_macOS.dmg"
+STAGE="$OUT_DIR/.dmg-stage"
 RW_DMG="$(mktemp -t furix-rw).dmg"
 BG_SRC="$ROOT/tools/dmg/background@2x.png"
 

@@ -2,7 +2,7 @@
 # 把选片台打成 macOS 桌面版 .app，再顺手压一个可分发的 zip
 #
 # 用法：tools/build-mac-app.sh
-# 产物：dist/FURIX选片台.app 和 dist/FURIX选片台_v3.8.2-mac.zip
+# 产物：dist/FURIX选片台.app 和 dist/FURIX选片台_v3.10.2-mac.zip
 #
 # 依赖：本机已装好的 Electron（默认从 ~/my-electron-app 借，
 #       可用 FURIX_ELECTRON_APP=/path/to/Electron.app 指定）
@@ -10,8 +10,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="3.10.1"
-OUT_DIR="$ROOT/dist"
+VERSION="3.10.2"
+OUT_DIR="${FURIX_OUT_DIR:-$ROOT/dist}"
 APP_NAME="FURIX选片台.app"
 OUT_APP="$OUT_DIR/$APP_NAME"
 ZIP_PATH="$OUT_DIR/FURIX选片台_v${VERSION}-mac.zip"
@@ -64,7 +64,7 @@ set_plist CFBundleShortVersionString "$VERSION"
 set_plist CFBundleVersion "$VERSION"
 set_plist CFBundleIconFile AppIcon
 set_plist LSApplicationCategoryType public.app-category.photography
-set_plist LSMinimumSystemVersion 10.15
+# 保留 Electron 自带的最低系统版本，避免给旧系统标错兼容性。
 set_plist NSHumanReadableCopyright "本地优先 · 照片不出这台电脑"
 
 # Electron 带了几十种语言包，留英文和简体中文就够
